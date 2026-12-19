@@ -16,7 +16,7 @@ export const MAX_VISIBLE_REPOSITORIES = 6;
 
 type FeaturedRepository = Readonly<{
   repository: Repository;
-  descriptionOverride?: string;
+  useFeaturedDescription?: boolean;
 }>;
 
 export const canonicalizeRepositoryName = (value: string) =>
@@ -65,21 +65,21 @@ const FEATURED_REPOSITORIES: readonly FeaturedRepository[] = [
       htmlUrl: "https://github.com/kevinpchen/gittuf",
       language: "Go",
     },
-    descriptionOverride:
-      "I am an active contributor to gittuf, a security layer for Git repositories.",
+    useFeaturedDescription: true,
   },
   {
     repository: {
-      id: 1218138694,
-      name: "AI-Product-Radar",
-      fullName: "kevinpchen/AI-Product-Radar",
-      canonicalName: "kevinpchen/ai-product-radar",
+      id: 1427395930,
+      name: "darnit",
+      fullName: "kevinpchen/darnit",
+      canonicalName: "kevinpchen/darnit",
       aliases: [],
-      description: "A website that tracks various AIs' progression",
-      htmlUrl: "https://github.com/kevinpchen/AI-Product-Radar",
-      language: "JavaScript",
-      displayName: "AI Radar",
+      description:
+        "Checks repositories against the OpenSSF Baseline, suggests fixes for common issues, and generates signed attestations.",
+      htmlUrl: "https://github.com/kevinpchen/darnit",
+      language: "Python",
     },
+    useFeaturedDescription: true,
   },
 ];
 
@@ -87,6 +87,8 @@ export const FEATURED_REPOSITORY_FALLBACKS: readonly Repository[] =
   FEATURED_REPOSITORIES.map(({ repository }) => repository);
 
 export const HIDDEN_REPOSITORY_NAMES: ReadonlySet<string> = new Set([
+  "rea",
+  "ai-product-radar",
   "rottenpotatoes",
   "kevinpchen",
   "kevinpchen.github.io",
@@ -197,6 +199,7 @@ const mergePair = (base: Repository, incoming: Repository): Repository => ({
   ...incoming,
   aliases: mergeAliases(base, incoming),
   description: incoming.description ?? base.description,
+  language: incoming.language ?? base.language,
   displayName: base.displayName ?? incoming.displayName,
 });
 
@@ -206,6 +209,14 @@ const findFeaturedConfiguration = (repository: Repository) =>
   );
 
 const applyConfiguredMetadata = (repository: Repository): Repository => {
+  if (repository.canonicalName === "kevinpchen/sbse-final-project") {
+    return {
+      ...repository,
+      description:
+        "I used a genetic algorithm to pick five browser widths for detecting layout bugs and compared it with random, greedy, and fixed-width selection.",
+    };
+  }
+
   const configuration = findFeaturedConfiguration(repository);
   if (!configuration) {
     return repository;
@@ -216,7 +227,7 @@ const applyConfiguredMetadata = (repository: Repository): Repository => {
 
   return {
     ...withAliases,
-    description: configuration.descriptionOverride ?? withAliases.description,
+    description: configuration.useFeaturedDescription ? configured.description : withAliases.description,
     displayName: configured.displayName ?? withAliases.displayName,
   };
 };

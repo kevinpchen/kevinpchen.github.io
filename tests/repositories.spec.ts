@@ -18,6 +18,15 @@ test("repositories from different owners retain their own identity", () => {
   expect(repos.find((repo) => repo.id === 123)?.description).toBe("An unrelated repository.");
 });
 
+test("rea and AI Radar stay hidden even with room in the list", () => {
+  const hidden = userRepositories
+    .filter((repo) => ["rea", "AI-Product-Radar"].includes(repo.name))
+    .map((repo) => parseGitHubRepository(repo)!);
+  expect(buildRepositoryCollection(hidden).map((repo) => repo.name)).toEqual([
+    "Alpha-DoMi", "EverOS-Tools", "gittuf", "darnit",
+  ]);
+});
+
 test("malformed and mismatched repository URLs cannot replace curated links", () => {
   for (const html_url of ["javascript:alert(1)", "https://example.com/repo", "https://github.com/someone/other"]) {
     expect(parseGitHubRepository({ ...externalRepository, html_url })).toBeNull();
@@ -30,7 +39,7 @@ test("a missing featured repo makes a successful but incomplete response partial
   const result = await loadRepositories(new AbortController().signal, fetcher);
   expect(result.status).toBe("partial");
   expect(result.repos.map((repo) => repo.displayName ?? repo.name).slice(0, 4)).toEqual([
-    "Alpha-DoMi", "EverMind's EverOS Plugins", "gittuf", "AI Radar",
+    "Alpha-DoMi", "EverMind's EverOS Plugins", "gittuf", "darnit",
   ]);
 });
 

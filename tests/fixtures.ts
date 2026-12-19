@@ -13,6 +13,8 @@ export const userRepositories = [
   repository(726385344, "kevinpchen/Alpha-DoMi", "Assistive music practice."),
   repository(1228361384, "kevinpchen/gittuf", "A security layer for Git repositories."),
   repository(1218138694, "kevinpchen/AI-Product-Radar", "AI product research."),
+  repository(1427635738, "kevinpchen/rea", "Hidden project."),
+  { ...repository(1427395930, "kevinpchen/darnit", "Upstream description."), language: null },
   repository(400, "kevinpchen/Another-Project", "Another project."),
   repository(500, "kevinpchen/Example-Project", "An example project."),
   repository(600, "kevinpchen/kevinpchen.github.io", "This portfolio."),

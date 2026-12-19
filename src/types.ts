@@ -48,9 +48,10 @@ export type MusicMilestone = {
 export type ExperienceItem = {
   title: string;
   company: string;
+  companyUrl?: string;
   location: string;
   period: string;
-  points: string[];
+  points: (string | (string | { label: string; href: string })[])[];
 };
 
 export type StaggerStyle = CSSProperties & {

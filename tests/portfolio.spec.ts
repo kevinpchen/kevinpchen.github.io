@@ -34,7 +34,7 @@ test("experience matches the current résumé", async ({ page }) => {
   await expect(entries.locator("h3")).toHaveText([
     "AI Engineer Intern@ EverMind AI",
     "Research Intern@ Aureka Biotechnologies",
-    "Machine Learning Engineer Intern@ A.I. for Scientific Research at NYU",
+    "Machine Learning Engineer Apprentice@ A.I. for Scientific Research at NYU",
     "Backend Software Engineer Intern@ Trip.com Group",
   ]);
   await expect(entries.locator(".timeline-meta p")).toHaveText([
@@ -43,7 +43,14 @@ test("experience matches the current résumé", async ({ page }) => {
     "Jan 2024 - Sep 2024",
     "May 2024 - Aug 2024",
   ]);
-  await expect(entries.locator("li")).toHaveCount(12);
+  await expect(entries.locator("li")).toHaveCount(13);
+  for (const [name, href] of [
+    ["OpenClaw plugin", "https://github.com/EverMind-AI/Plugins/tree/main/openclaw"],
+    ["Hermes plugin", "https://github.com/EverMind-AI/Plugins/tree/main/hermes"],
+    ["A.I. for Scientific Research at NYU", "https://www.aifsr.com/divisions/innovation-group"],
+  ]) {
+    await expect(entries.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
+  }
 });
 
 test("section navigation marks the selected section during smooth scrolling", async ({ page }) => {
@@ -130,10 +137,13 @@ test("live repositories keep curation and deduplicate renamed entries", async ({
   await page.goto("/#/");
   await expect(page.locator(".repo-row")).toHaveCount(6);
   await expect(page.locator(".repo-row h3")).toHaveText([
-    "Alpha-DoMi", "EverMind's EverOS Plugins", "gittuf", "AI Radar", "Another-Project", "Example-Project",
+    "Alpha-DoMi", "EverMind's EverOS Plugins", "gittuf", "darnit", "Another-Project", "Example-Project",
   ]);
   await expect(page.locator(".repo-row").nth(1)).toHaveAttribute("href", "https://github.com/EverMind-AI/Renamed-Tools");
   await expect(page.locator(".repo-row").nth(2)).toContainText("I am an active contributor");
+  const darnit = page.locator('.repo-row[href="https://github.com/kevinpchen/darnit"]');
+  await expect(darnit.locator("p")).toContainText("OpenSSF Baseline");
+  await expect(darnit.locator(".repo-meta")).toHaveText("Python");
 });
 
 test("one failed GitHub endpoint preserves the other source", async ({ page }) => {
@@ -145,7 +155,7 @@ test("one failed GitHub endpoint preserves the other source", async ({ page }) =
   await page.goto("/#/");
   await expect(page.locator(".repo-row")).toHaveCount(6);
   await expect(page.getByRole("button", { name: /retry/i })).toBeVisible();
-  await expect(page.locator(".repo-row")).toContainText(["Alpha-DoMi", "EverMind's EverOS Plugins", "gittuf", "AI Radar", "Another-Project", "Example-Project"]);
+  await expect(page.locator(".repo-row")).toContainText(["Alpha-DoMi", "EverMind's EverOS Plugins", "gittuf", "darnit", "Another-Project", "Example-Project"]);
 });
 
 test("offline fallback stays usable and retry recovers", async ({ page }) => {
@@ -156,6 +166,8 @@ test("offline fallback stays usable and retry recovers", async ({ page }) => {
   await page.goto("/#/");
   await expect(page.locator(".repo-row")).toHaveCount(4);
   await expect(page.getByRole("button", { name: /retry/i })).toBeVisible();
+  await expect(page.locator(".repo-row h3")).toHaveText(["Alpha-DoMi", "EverMind's EverOS Plugins", "gittuf", "darnit"]);
+  await expect(page.locator(".repo-row").last()).toContainText("OpenSSF Baseline");
   offline = false;
   await page.getByRole("button", { name: /retry/i }).click();
   await expect(page.locator(".repo-row")).toHaveCount(6);

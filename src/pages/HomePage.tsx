@@ -239,11 +239,25 @@ export function HomePage({
                 <div className="timeline-copy">
                   <h3>
                     {item.title}
-                    <span>@ {item.company}</span>
+                    <span>
+                      @ {item.companyUrl ? (
+                        <a className="inline-link" href={item.companyUrl} target="_blank" rel="noreferrer">
+                          {item.company}
+                        </a>
+                      ) : item.company}
+                    </span>
                   </h3>
                   <ul>
-                    {item.points.map((point) => (
-                      <li key={point}>{point}</li>
+                    {item.points.map((point, index) => (
+                      <li key={index}>
+                        {typeof point === "string" ? point : point.map((part) =>
+                          typeof part === "string" ? part : (
+                            <a key={part.href} className="inline-link" href={part.href} target="_blank" rel="noreferrer">
+                              {part.label}
+                            </a>
+                          )
+                        )}
+                      </li>
                     ))}
                   </ul>
                 </div>
